@@ -44,6 +44,77 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ── Sidebar nav styles ────────────────────────────────────────────── */
+.sidebar-item {
+  color: #908fa0;
+}
+.sidebar-item:hover {
+  background: rgba(255,255,255,0.04);
+  color: #c7c4d7;
+}
+.sidebar-active {
+  background: rgba(128,131,255,0.15);
+  color: #c0c1ff;
+  border: 1px solid rgba(128,131,255,0.25);
+}
+
+/* ── Auth page styles ──────────────────────────────────────────────── */
+.auth-bg {
+  background-color: #0b1326;
+  background-image: radial-gradient(circle at 50% 0%, #131b2e 0%, #0b1326 60%);
+}
+.auth-card {
+  background: rgba(23, 31, 51, 0.7);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,0.09);
+  box-shadow: 0 24px 64px rgba(0,0,0,0.5), 0 0 48px rgba(73,75,214,0.1);
+}
+.auth-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  padding: 0.875rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  background: rgba(45,52,73,0.5);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: #dae2fd;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.auth-input::placeholder { color: #464554; font-weight: 400; }
+.auth-input:focus {
+  border-color: #8083ff;
+  box-shadow: 0 0 0 3px rgba(128,131,255,0.18);
+}
+.auth-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #908fa0;
+  letter-spacing: 0.02em;
+}
+.auth-error {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #ffb4ab;
+}
+
+/* ── Skeleton loader ───────────────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, rgba(45,52,73,0.4) 25%, rgba(45,52,73,0.7) 50%, rgba(45,52,73,0.4) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 0.75rem;
+}
+
 /* ── Screen slide transitions ──────────────────────────────────────── */
 .screen-slide-left-out  { animation: slideLeftOut  300ms ease forwards; }
 .screen-slide-right-in  { animation: slideRightIn  300ms ease forwards; }
@@ -85,3 +156,8 @@ body {
 @keyframes rejectionGlow { 0%,100% { box-shadow: 0 0 24px rgba(255,80,80,0.25);   } 50% { box-shadow: 0 0 48px rgba(255,80,80,0.55);   } }
 .approval-glow  { animation: approvalGlow  2.5s ease-in-out infinite; }
 .rejection-glow { animation: rejectionGlow 2.5s ease-in-out infinite; }
+
+/* ── Mobile bottom nav spacer ──────────────────────────────────────── */
+@media (max-width: 767px) {
+  main { padding-bottom: 5rem !important; }
+}

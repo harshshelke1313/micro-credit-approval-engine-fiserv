@@ -1,46 +1,38 @@
-// Middleware to validate loan application input
-// Runs before the controller — blocks bad data early
+const { body, validationResult } = require("express-validator");
 
-const REQUIRED_FIELDS = [
-  "monthly_income",
-  "monthly_expense",
-  "existing_loans",
-  "credit_history_months",
-  "defaults",
+// ── Validation rules ───────────────────────────────────────────────────────
+const loanValidationRules = [
+  body("monthly_income")
+    .notEmpty().withMessage("monthly_income is required")
+    .isFloat({ min: 0 }).withMessage("monthly_income must be a positive number"),
+  body("monthly_expense")
+    .optional()
+    .isFloat({ min: 0 }).withMessage("monthly_expense must be a non-negative number"),
+  body("existing_loans")
+    .notEmpty().withMessage("existing_loans is required")
+    .isInt({ min: 0 }).withMessage("existing_loans must be a non-negative integer"),
+  body("credit_history_months")
+    .notEmpty().withMessage("credit_history_months is required")
+    .isInt({ min: 0 }).withMessage("credit_history_months must be a non-negative integer"),
+  body("defaults")
+    .notEmpty().withMessage("defaults is required")
+    .isInt({ min: 0 }).withMessage("defaults must be a non-negative integer"),
+  // Customer identification (optional but sanitized)
+  body("customer_name").optional({ checkFalsy: true }).trim().isLength({ max: 200 }),
+  body("customer_email").optional({ checkFalsy: true }).isEmail().normalizeEmail(),
+  body("customer_phone").optional({ checkFalsy: true }).trim().isLength({ max: 20 }),
 ];
 
-// Fields that must be whole numbers (no decimals allowed)
-const INTEGER_FIELDS = ["existing_loans", "defaults"];
-
-const validateLoanInput = (req, res, next) => {
-  const data = req.body;
-
-  for (const field of REQUIRED_FIELDS) {
-    // Rule 1: All fields are required
-    if (data[field] === undefined || data[field] === null || data[field] === "") {
-      return res.status(400).json({ success: false, message: `${field} is required` });
+// ── Middleware ─────────────────────────────────────────────────────────────
+const validateLoanInput = [
+  ...loanValidationRules,
+  (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ success: false, message: errors.array()[0].msg });
     }
-
-    // Rule 2: All values must be numbers
-    if (typeof data[field] !== "number" || isNaN(data[field])) {
-      return res.status(400).json({ success: false, message: `${field} must be a valid number` });
-    }
-
-    // Rule 3: Negative values are not allowed
-    if (data[field] < 0) {
-      return res.status(400).json({ success: false, message: `${field} cannot be negative` });
-    }
-  }
-
-  // Rule 4: existing_loans and defaults must be integers (no decimals)
-  for (const field of INTEGER_FIELDS) {
-    if (!Number.isInteger(data[field])) {
-      return res.status(400).json({ success: false, message: `${field} must be a whole number` });
-    }
-  }
-
-  // All checks passed — move to the controller
-  next();
-};
+    next();
+  },
+];
 
 module.exports = { validateLoanInput };
