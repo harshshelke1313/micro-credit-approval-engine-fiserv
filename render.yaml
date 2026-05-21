@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: micro-credit-engine-api
+    runtime: node
+    plan: free
+    region: oregon
+
+    # Render will run this from the repo root by default.
+    # Set rootDir to the backend subfolder.
+    rootDir: backend
+
+    buildCommand: npm install
+    startCommand: node src/server.js
+
+    # Health check — Render monitors this endpoint to know your service is up.
+    healthCheckPath: /health
+
+    # Environment variables are set in the Render Dashboard.
+    # List them here so they appear as reminders (values left blank).
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: API_BASE_URL
+        sync: false

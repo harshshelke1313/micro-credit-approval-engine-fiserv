@@ -9,7 +9,12 @@ const options = {
       version: "1.0.0",
       description: "Transparent micro-loan approval system with explainable credit scoring",
     },
-    servers: [{ url: "http://localhost:5001" }],
+    servers: [
+      {
+        url: process.env.API_BASE_URL || "http://localhost:5000",
+        description: process.env.NODE_ENV === "production" ? "Production" : "Local Development",
+      },
+    ],
   },
   // Tell swagger-jsdoc where to find the @swagger comments
   apis: ["./src/routes/loanRoutes.js"],
