@@ -1,161 +1,129 @@
 # 🏦 Micro-Credit Approval Engine
 
-A production-grade, transparent micro-loan approval system with explainable credit scoring built for the Fiserv Hackathon.
+> **Explainable AI-powered micro-loan approval system** built for the Fiserv Hackathon — delivering real-time credit scoring with transparent, rule-based decisioning and a responsive React dashboard.
 
-| Layer | Technology | Deployment |
-|-------|-----------|------------|
-| Frontend | React 19 + Vite + Tailwind CSS | **Vercel** |
-| Backend | Node.js + Express.js | **Render** |
-| Database | MySQL | **Railway** |
-
----
-
-## 📐 Architecture
-
-```
-┌─────────────────────┐        HTTPS/REST       ┌─────────────────────────┐
-│                     │ ──────────────────────▶  │                         │
-│  React Frontend     │                          │  Express.js Backend     │
-│  (Vercel)           │ ◀──────────────────────  │  (Render)               │
-│                     │                          │                         │
-└─────────────────────┘                          └───────────┬─────────────┘
-                                                             │  mysql2
-                                                             ▼
-                                                  ┌─────────────────────────┐
-                                                  │  MySQL Database         │
-                                                  │  (Railway)              │
-                                                  └─────────────────────────┘
-```
+[![Frontend](https://img.shields.io/badge/Frontend-Vercel-black?style=flat-square&logo=vercel)](https://micro-credit-approval-engine-fiserv.vercel.app)
+[![Backend](https://img.shields.io/badge/Backend-Render-46E3B7?style=flat-square&logo=render)](https://micro-credit-approval-engine-fiserv.onrender.com)
+[![Database](https://img.shields.io/badge/Database-Aiven%20MySQL-FF5349?style=flat-square&logo=mysql&logoColor=white)](https://aiven.io)
+[![Node](https://img.shields.io/badge/Node.js-%3E%3D18-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
 ---
 
-## 🚀 Quick Start (Local Development)
+## 🌐 Live Demo
 
-### Prerequisites
-- Node.js ≥ 18
-- MySQL running locally (or a Railway DB)
-
-### 1. Clone the repo
-
-```bash
-git clone https://github.com/your-username/Micro--Credit-Approval-Engine.git
-cd Micro--Credit-Approval-Engine
-```
-
-### 2. Setup Backend
-
-```bash
-cd backend
-cp .env.example .env      # then fill in your local DB credentials
-npm install
-npm run dev               # starts on http://localhost:5000
-```
-
-**Backend `.env` (local):**
-
-```env
-PORT=5000
-NODE_ENV=development
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=your_password
-DB_NAME=micro_credit_db
-DB_PORT=3306
-ALLOWED_ORIGINS=http://localhost:3000
-API_BASE_URL=http://localhost:5000
-```
-
-### 3. Setup Frontend
-
-```bash
-cd frontend
-cp .env.example .env.local  # already points to localhost:5000
-npm install
-npm run dev                 # starts on http://localhost:3000
-```
-
-Open [http://localhost:3000](http://localhost:3000).
+| Service | URL |
+|---------|-----|
+| 🖥️ **Frontend (Vercel)** | [https://micro-credit-approval-engine-fiserv.vercel.app](https://micro-credit-approval-engine-fiserv.vercel.app) |
+| ⚙️ **Backend API (Render)** | [https://micro-credit-approval-engine-fiserv.onrender.com](https://micro-credit-approval-engine-fiserv.onrender.com) |
+| 📖 **Swagger API Docs** | [https://micro-credit-approval-engine-fiserv.onrender.com/api-docs](https://micro-credit-approval-engine-fiserv.onrender.com/api-docs) |
+| 💓 **Health Check** | [https://micro-credit-approval-engine-fiserv.onrender.com/health](https://micro-credit-approval-engine-fiserv.onrender.com/health) |
 
 ---
 
-## ☁️ Production Deployment
+## ✨ Project Highlights
 
-### Step 1 — Database → Railway
-
-1. Go to [railway.app](https://railway.app) → **New Project** → **Provision MySQL**
-2. Click your MySQL service → **Connect** tab
-3. Copy the connection details (host, user, password, database, port)
-4. The `initDatabase.js` script will auto-create all required tables on first backend boot.
-
----
-
-### Step 2 — Backend → Render
-
-1. Push this repository to GitHub.
-2. Go to [render.com](https://render.com) → **New** → **Web Service**
-3. Connect your GitHub repo.
-4. Set these values in the Render dashboard:
-
-   | Field | Value |
-   |-------|-------|
-   | **Root Directory** | `backend` |
-   | **Build Command** | `npm install` |
-   | **Start Command** | `node src/server.js` |
-   | **Health Check Path** | `/health` |
-
-5. Under **Environment Variables**, add:
-
-   ```
-   NODE_ENV=production
-   PORT=5000
-   DB_HOST=<from Railway>
-   DB_USER=<from Railway>
-   DB_PASSWORD=<from Railway>
-   DB_NAME=<from Railway>
-   DB_PORT=<from Railway>
-   ALLOWED_ORIGINS=https://your-frontend.vercel.app
-   API_BASE_URL=https://your-service-name.onrender.com
-   ```
-
-6. Deploy — Render will give you a URL like `https://micro-credit-engine.onrender.com`.
-7. Verify: visit `https://micro-credit-engine.onrender.com/health` → should return `{ "status": "ok", ... }`.
-
-> **Tip:** Render's free tier spins down after 15 minutes of inactivity. The first request after sleep takes ~30s. Upgrade to a paid plan or use an uptime monitor like [UptimeRobot](https://uptimerobot.com) to keep it warm.
+| Feature | Description |
+|---------|-------------|
+| 🤖 **Explainable AI Loan Approval** | Rule-based credit scoring engine with transparent, human-readable reasoning for every decision |
+| 📊 **Real-time DTI Analytics** | Live Debt-to-Income ratio visualization with dynamic risk band classification |
+| ⚡ **Dynamic Risk Evaluation** | Multi-factor scoring: income, credit history, defaults, EMI capacity, and loan eligibility |
+| 🌐 **REST API Architecture** | Fully documented OpenAPI 3.0 / Swagger endpoints for all loan operations |
+| ☁️ **Cloud-Native Deployment** | Production stack on Vercel + Render + Aiven MySQL with SSL-secured DB connections |
+| 📱 **Responsive React Dashboard** | React 19 + Vite + Tailwind CSS SPA with score gauges, history, and portfolio analytics |
+| 📄 **PDF Assessment Reports** | Downloadable per-applicant credit assessment reports via the backend API |
 
 ---
 
-### Step 3 — Frontend → Vercel
+## 🏗️ Production Architecture
 
-1. Go to [vercel.com](https://vercel.com) → **Add New Project**
-2. Import your GitHub repo.
-3. Set the **Root Directory** to `frontend`.
-4. Vercel will auto-detect Vite. Confirm these build settings:
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-5. Under **Environment Variables**, add:
-
-   ```
-   VITE_API_BASE_URL=https://your-service-name.onrender.com
-   ```
-
-6. Click **Deploy**.
-7. Once deployed, copy your Vercel URL (e.g. `https://micro-credit.vercel.app`).
-
-8. **Go back to Render** and update `ALLOWED_ORIGINS` to your exact Vercel URL:
-   ```
-   ALLOWED_ORIGINS=https://micro-credit.vercel.app
-   ```
-   Then redeploy the Render service.
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                            USER / BROWSER                           │
+└────────────────────────────────┬────────────────────────────────────┘
+                                 │  HTTPS
+                                 ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│               ☁️  VERCEL  —  React 19 + Vite Frontend               │
+│     https://micro-credit-approval-engine-fiserv.vercel.app          │
+└────────────────────────────────┬────────────────────────────────────┘
+                                 │  HTTPS / REST API
+                                 ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│              ⚙️  RENDER  —  Node.js + Express.js Backend            │
+│     https://micro-credit-approval-engine-fiserv.onrender.com        │
+│     • CORS restricted to Vercel origin                              │
+│     • Swagger UI at /api-docs                                       │
+│     • Health check at /health                                       │
+└────────────────────────────────┬────────────────────────────────────┘
+                                 │  mysql2  +  SSL/TLS
+                                 ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│              🗄️  AIVEN  —  Managed MySQL Cloud Database             │
+│     • SSL-encrypted connections (rejectUnauthorized: false)         │
+│     • Managed backups, monitoring, and high availability            │
+│     • Auto-migrated schema on backend startup (initDatabase.js)     │
+└─────────────────────────────────────────────────────────────────────┘
+```
 
 ---
 
-### Step 4 — Verify End-to-End
+## 🛠️ Tech Stack
 
-- [ ] `GET https://your-backend.onrender.com/health` → `{ "status": "ok" }`
-- [ ] `GET https://your-backend.onrender.com/api-docs` → Swagger UI loads
-- [ ] `https://your-frontend.vercel.app` → App loads, no console CORS errors
-- [ ] Submit a loan application → decision appears
-- [ ] `/history` and `/portfolio` pages load data from Railway DB
+| Layer | Technology | Version | Deployment |
+|-------|-----------|---------|------------|
+| **Frontend** | React + Vite + Tailwind CSS | React 19 | **Vercel** |
+| **Backend** | Node.js + Express.js | Node ≥ 18 | **Render** |
+| **Database** | MySQL (managed) | MySQL 8 | **Aiven** |
+| **API Docs** | Swagger / OpenAPI 3.0 | — | `/api-docs` |
+| **HTTP Client** | Axios | ^1.x | — |
+| **PDF Reports** | PDFKit | ^0.18 | — |
+| **Repository** | GitHub | — | `main` branch |
+
+---
+
+## 📡 API Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/health` | Service health check — returns status, timestamp, environment |
+| `POST` | `/api/loan/evaluate` | Submit a loan application — returns score, decision, reasons |
+| `GET` | `/api/loan/history` | Retrieve all past loan evaluations from the database |
+| `GET` | `/api/loan/portfolio/stats` | Aggregate portfolio analytics (approval rates, score distributions) |
+| `GET` | `/api/loan/report/:applicantId` | Download a PDF credit assessment report for an applicant |
+| `GET` | `/api-docs` | Interactive Swagger UI with full request/response schemas |
+
+### Example: `POST /api/loan/evaluate`
+
+**Request Body:**
+```json
+{
+  "applicantId": "APPL-001",
+  "monthlyIncome": 75000,
+  "monthlyExpense": 20000,
+  "existingLoans": 1,
+  "creditHistoryMonths": 36,
+  "defaultsCount": 0
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "applicantId": "APPL-001",
+    "score": 82,
+    "decision": "APPROVED",
+    "riskBand": "LOW",
+    "dtiPercentage": 26.67,
+    "recommendedLoanAmount": 450000,
+    "affordableEmi": 18750,
+    "reasons": ["Strong credit history", "Low DTI ratio", "No defaults on record"]
+  }
+}
+```
 
 ---
 
@@ -163,42 +131,114 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```
 .
-├── backend/                  # Express.js API
+├── backend/                       # Node.js + Express.js API
 │   ├── src/
-│   │   ├── app.js            # Express setup, CORS, middleware
-│   │   ├── server.js         # Entry point, DB connect, graceful shutdown
+│   │   ├── app.js                 # Express setup, CORS, middleware
+│   │   ├── server.js              # Entry point, DB connect, graceful shutdown
 │   │   ├── config/
-│   │   │   ├── db.js         # MySQL connection pool
-│   │   │   ├── initDatabase.js  # Auto-migration on startup
-│   │   │   ├── swagger.js    # Swagger/OpenAPI spec
-│   │   │   └── rules.json    # Credit scoring rule weights
+│   │   │   ├── db.js              # Aiven MySQL connection pool (SSL enabled)
+│   │   │   ├── initDatabase.js    # Auto-migration on startup
+│   │   │   ├── swagger.js         # Swagger/OpenAPI spec
+│   │   │   └── rules.json         # Credit scoring rule weights
 │   │   ├── controllers/
-│   │   │   └── loanController.js
+│   │   │   └── loanController.js  # Request handlers
 │   │   ├── routes/
-│   │   │   └── loanRoutes.js
-│   │   ├── services/         # Business logic / credit engine
-│   │   └── validations/      # Input validation middleware
-│   ├── .env.example          # ← copy to .env, fill in credentials
+│   │   │   └── loanRoutes.js      # Route definitions + Swagger JSDoc
+│   │   ├── services/              # Business logic / credit engine
+│   │   └── validations/           # Input validation middleware
+│   ├── .env.example               # ← copy to .env, fill in Aiven credentials
 │   └── package.json
 │
-├── frontend/                 # React + Vite SPA
+├── frontend/                      # React 19 + Vite SPA
 │   ├── src/
 │   │   ├── api/
-│   │   │   └── loanApi.js    # All API calls, uses VITE_API_BASE_URL
+│   │   │   └── loanApi.js         # All API calls, uses VITE_API_BASE_URL
 │   │   ├── components/
+│   │   │   ├── LoanForm.jsx       # Main application form
+│   │   │   ├── ScoreGauge.jsx     # Animated credit score gauge
+│   │   │   ├── LiveDTIBar.jsx     # Real-time DTI visualization
+│   │   │   ├── ReasonPanel.jsx    # Explainability reasons display
+│   │   │   └── DecisionBadge.jsx  # Approve/Review/Reject badge
 │   │   ├── pages/
-│   │   │   ├── LoanEvaluator.jsx
-│   │   │   ├── History.jsx
-│   │   │   └── Portfolio.jsx
-│   │   └── layouts/
-│   ├── .env.example          # ← copy to .env.local for local dev
-│   ├── vercel.json           # SPA rewrite rules for Vercel
+│   │   │   ├── LoanEvaluator.jsx  # Main evaluation page
+│   │   │   ├── History.jsx        # Past evaluations table
+│   │   │   └── Portfolio.jsx      # Aggregate portfolio analytics
+│   │   └── layouts/               # Shared layout components
+│   ├── .env.example               # ← copy to .env.local for local dev
+│   ├── vercel.json                # SPA rewrite rules for Vercel
 │   └── vite.config.js
 │
-├── render.yaml               # Render Blueprint (one-click deploy)
+├── render.yaml                    # Render Blueprint (one-click backend deploy)
+├── deployment_guide.md            # Detailed step-by-step deployment guide
 ├── .gitignore
 └── README.md
 ```
+
+---
+
+## 🚀 Quick Start — Local Development
+
+### Prerequisites
+
+- **Node.js** ≥ 18
+- **MySQL** running locally (or an [Aiven](https://aiven.io) free-tier cloud DB)
+- **Git**
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/harshshelke1313/Micro--Credit-Approval-Engine.git
+cd Micro--Credit-Approval-Engine
+```
+
+### 2. Setup Backend
+
+```bash
+cd backend
+cp .env.example .env      # Fill in your local or Aiven DB credentials
+npm install
+npm run dev               # Starts on http://localhost:5000
+```
+
+**Backend `.env` for local development:**
+
+```env
+PORT=5000
+NODE_ENV=development
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_local_password
+DB_NAME=micro_credit_db
+DB_PORT=3306
+ALLOWED_ORIGINS=http://localhost:5173
+API_BASE_URL=http://localhost:5000
+```
+
+### 3. Setup Frontend
+
+```bash
+cd frontend
+cp .env.example .env.local    # Points to localhost:5000 by default
+npm install
+npm run dev                   # Starts on http://localhost:5173
+```
+
+Open [http://localhost:5173](http://localhost:5173) in your browser.
+
+---
+
+## ☁️ Production Deployment
+
+> **For the complete step-by-step guide, see [deployment_guide.md](./deployment_guide.md).**
+
+### High-Level Summary
+
+| Step | Service | Action |
+|------|---------|--------|
+| 1️⃣ | **Aiven** | Create a free MySQL service, copy connection credentials |
+| 2️⃣ | **Render** | Deploy backend from GitHub, set Aiven env vars |
+| 3️⃣ | **Vercel** | Deploy frontend from GitHub, set `VITE_API_BASE_URL` |
+| 4️⃣ | **Render** | Update `ALLOWED_ORIGINS` to your Vercel URL, redeploy |
 
 ---
 
@@ -208,43 +248,44 @@ Open [http://localhost:3000](http://localhost:3000).
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `VITE_API_BASE_URL` | Full URL of the deployed backend | `https://your-api.onrender.com` |
+| `VITE_API_BASE_URL` | Full public URL of the deployed backend (no trailing slash) | `https://micro-credit-approval-engine-fiserv.onrender.com` |
 
 ### Backend (Render)
 
 | Variable | Description | Example |
 |----------|-------------|---------|
 | `NODE_ENV` | Runtime environment | `production` |
-| `PORT` | HTTP port | `5000` |
-| `DB_HOST` | Railway MySQL hostname | `containers-us-west-xxx.railway.app` |
-| `DB_USER` | MySQL username | `root` |
-| `DB_PASSWORD` | MySQL password | `secret` |
-| `DB_NAME` | Database name | `railway` |
-| `DB_PORT` | MySQL port | `3306` |
-| `ALLOWED_ORIGINS` | Comma-separated allowed CORS origins | `https://your-app.vercel.app` |
-| `API_BASE_URL` | Public URL of this backend (for Swagger UI) | `https://your-api.onrender.com` |
+| `PORT` | HTTP listen port | `5000` |
+| `DB_HOST` | Aiven MySQL hostname | `mysql-xxxx.aivencloud.com` |
+| `DB_USER` | Aiven MySQL username | `avnadmin` |
+| `DB_PASSWORD` | Aiven MySQL password | `<from Aiven console>` |
+| `DB_NAME` | Database / schema name | `defaultdb` |
+| `DB_PORT` | Aiven MySQL port | `14699` (varies) |
+| `ALLOWED_ORIGINS` | Comma-separated allowed CORS origins (no trailing slash) | `https://micro-credit-approval-engine-fiserv.vercel.app` |
+| `API_BASE_URL` | Public URL of this backend (for Swagger UI) | `https://micro-credit-approval-engine-fiserv.onrender.com` |
 
 ---
 
-## 📡 API Endpoints
+## ✅ End-to-End Verification Checklist
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/health` | Health check |
-| `POST` | `/api/loan/evaluate` | Submit a loan application |
-| `GET` | `/api/loan/history` | All past evaluations |
-| `GET` | `/api/loan/portfolio/stats` | Aggregate portfolio analytics |
-| `GET` | `/api/loan/report/:applicantId` | Download PDF assessment |
-| `GET` | `/api-docs` | Interactive Swagger UI |
+After deploying all three services, verify the following:
+
+- [ ] `GET https://micro-credit-approval-engine-fiserv.onrender.com/health` → `{ "status": "ok" }`
+- [ ] `GET https://micro-credit-approval-engine-fiserv.onrender.com/api-docs` → Swagger UI loads
+- [ ] `https://micro-credit-approval-engine-fiserv.vercel.app` → App loads, no console CORS errors
+- [ ] Submit a loan application → Credit decision and score appear
+- [ ] `/history` page → Loads past evaluations from Aiven MySQL
+- [ ] `/portfolio` page → Loads aggregate statistics from Aiven MySQL
 
 ---
 
 ## 🛡️ Security Notes
 
-- All `.env` files are gitignored — **never commit real credentials**.
-- CORS is restricted to explicit origins in production.
-- DB credentials are injected at runtime via environment variables.
-- The `engines` field in `backend/package.json` pins Node.js ≥ 18 on Render.
+- All `.env` files are `.gitignore`d — **never commit real credentials**
+- CORS is restricted to explicit origins in production (configured via `ALLOWED_ORIGINS`)
+- Database credentials are injected at runtime via environment variables only
+- Aiven MySQL enforces SSL/TLS for all connections
+- The `engines` field in `backend/package.json` pins Node.js ≥ 18 on Render
 
 ---
 
@@ -252,8 +293,45 @@ Open [http://localhost:3000](http://localhost:3000).
 
 | Issue | Fix |
 |-------|-----|
-| CORS error in browser console | Ensure `ALLOWED_ORIGINS` on Render exactly matches your Vercel URL (no trailing slash) |
-| `ECONNREFUSED` on backend startup | Check Railway DB credentials and that DB is not paused |
-| Vercel shows 404 on page refresh | The `vercel.json` rewrites rule fixes this — make sure the file is committed |
-| Render service sleeping | Use UptimeRobot free monitor to ping `/health` every 5 minutes |
-| `Unknown column` DB error | The `initDatabase.js` migration handles this on next startup |
+| **CORS error in browser console** | Ensure `ALLOWED_ORIGINS` on Render exactly matches your Vercel URL with no trailing slash |
+| **`ECONNREFUSED` on backend startup** | Check Aiven DB credentials, ensure DB service is running, and verify SSL config |
+| **Aiven SSL / `CERT_HAS_EXPIRED` error** | Confirm `ssl: { rejectUnauthorized: false }` is set in `db.js` — Aiven uses self-signed certs |
+| **Vercel 404 on page refresh** | The `vercel.json` SPA rewrite rule fixes this — ensure the file is committed |
+| **Render service cold start (~30s)** | Free tier spins down after inactivity; use [UptimeRobot](https://uptimerobot.com) to ping `/health` every 5 minutes |
+| **`Unknown column` DB error** | The `initDatabase.js` migration auto-handles this on next backend startup |
+| **Render deploy fails at build** | Confirm `rootDir: backend` is set in `render.yaml` and `npm install` completes without errors |
+
+> **Full troubleshooting guide** → see [deployment_guide.md](./deployment_guide.md)
+
+---
+
+## 📸 Screenshots
+
+> _Screenshots will be added after live deployment is verified._
+
+| View | Preview |
+|------|---------|
+| Loan Evaluator | _(coming soon)_ |
+| Credit Score Gauge | _(coming soon)_ |
+| Application History | _(coming soon)_ |
+| Portfolio Analytics | _(coming soon)_ |
+
+---
+
+## 🤝 Contributing
+
+Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License**.
+
+---
+
+<div align="center">
+
+Built with ❤️ for the **Fiserv Hackathon** · Deployed on **Vercel** + **Render** + **Aiven MySQL**
+
+</div>

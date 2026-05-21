@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: micro-credit-engine-api
+    name: micro-credit-approval-engine-fiserv
     runtime: node
     plan: free
     region: oregon
@@ -16,6 +16,7 @@ services:
     healthCheckPath: /health
 
     # Environment variables are set in the Render Dashboard.
+    # Database: Aiven MySQL (https://console.aiven.io)
     # List them here so they appear as reminders (values left blank).
     envVars:
       - key: NODE_ENV
@@ -23,16 +24,16 @@ services:
       - key: PORT
         value: 5000
       - key: DB_HOST
-        sync: false
+        sync: false           # Aiven MySQL hostname (e.g. mysql-xxxx.aivencloud.com)
       - key: DB_USER
-        sync: false
+        sync: false           # Aiven MySQL username (default: avnadmin)
       - key: DB_PASSWORD
-        sync: false
+        sync: false           # Aiven MySQL password
       - key: DB_NAME
-        sync: false
+        sync: false           # Aiven database name (default: defaultdb)
       - key: DB_PORT
-        sync: false
+        sync: false           # Aiven MySQL port (e.g. 14699)
       - key: ALLOWED_ORIGINS
-        sync: false
+        sync: false           # Vercel frontend URL (https://micro-credit-approval-engine-fiserv.vercel.app)
       - key: API_BASE_URL
-        sync: false
+        sync: false           # This service's public URL (https://micro-credit-approval-engine-fiserv.onrender.com)
