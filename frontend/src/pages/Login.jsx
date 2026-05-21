@@ -18,8 +18,8 @@ export default function Login() {
 
   const validate = () => {
     const errs = {};
-    if (!form.email) errs.email = 'Email is required';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = 'Invalid email format';
+    if (!form.email.trim()) errs.email = 'Email is required';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = 'Enter a valid email address';
     if (!form.password) errs.password = 'Password is required';
     return errs;
   };
@@ -30,12 +30,18 @@ export default function Login() {
     setErrors(errs);
     setServerError('');
     if (Object.keys(errs).length > 0) return;
+
     setLoading(true);
     try {
-      const user = await login(form.email, form.password);
+      const user = await login(form.email.trim(), form.password);
       navigate(user.role === 'admin' ? '/admin' : from, { replace: true });
     } catch (err) {
-      setServerError(err.response?.data?.message || 'Login failed. Please try again.');
+      const msg = err.response?.data?.message;
+      setServerError(
+        msg || (err.code === 'ERR_NETWORK'
+          ? 'Cannot connect to server. Please try again later.'
+          : 'Login failed. Please check your credentials and try again.')
+      );
     } finally {
       setLoading(false);
     }
@@ -68,15 +74,15 @@ export default function Login() {
           {serverError && (
             <div className="flex items-center gap-3 rounded-xl p-4 text-sm"
               style={{ background: 'rgba(147,0,10,0.15)', border: '1px solid rgba(248,113,113,0.25)', color: '#ffb4ab' }}>
-              <span className="material-symbols-outlined text-base">error_outline</span>
-              {serverError}
+              <span className="material-symbols-outlined text-base flex-shrink-0">error_outline</span>
+              <span>{serverError}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             {/* Email */}
             <div className="space-y-1.5">
-              <label className="auth-label">Email address</label>
+              <label className="auth-label" htmlFor="login_email">Email address</label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
                   <span className="material-symbols-outlined text-base" style={{ color: '#8083ff' }}>mail</span>
@@ -90,6 +96,7 @@ export default function Login() {
                   placeholder="you@example.com"
                   className="auth-input pl-11"
                   style={errors.email ? { borderColor: 'rgba(248,113,113,0.5)' } : {}}
+                  disabled={loading}
                 />
               </div>
               {errors.email && <p className="auth-error">{errors.email}</p>}
@@ -97,7 +104,7 @@ export default function Login() {
 
             {/* Password */}
             <div className="space-y-1.5">
-              <label className="auth-label">Password</label>
+              <label className="auth-label" htmlFor="login_password">Password</label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
                   <span className="material-symbols-outlined text-base" style={{ color: '#8083ff' }}>lock</span>
@@ -111,11 +118,18 @@ export default function Login() {
                   placeholder="••••••••"
                   className="auth-input pl-11 pr-12"
                   style={errors.password ? { borderColor: 'rgba(248,113,113,0.5)' } : {}}
+                  disabled={loading}
                 />
-                <button type="button" onClick={() => setShowPassword(!showPassword)}
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
                   className="absolute inset-y-0 right-4 flex items-center"
-                  style={{ color: '#908fa0' }}>
-                  <span className="material-symbols-outlined text-base">{showPassword ? 'visibility_off' : 'visibility'}</span>
+                  style={{ color: '#908fa0' }}
+                  tabIndex={-1}
+                >
+                  <span className="material-symbols-outlined text-base">
+                    {showPassword ? 'visibility_off' : 'visibility'}
+                  </span>
                 </button>
               </div>
               {errors.password && <p className="auth-error">{errors.password}</p>}
@@ -126,27 +140,33 @@ export default function Login() {
               type="submit"
               disabled={loading}
               className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold tracking-wider uppercase transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
-              style={{ background: 'linear-gradient(135deg, #8083ff 0%, #494bd6 100%)', color: '#fff', boxShadow: '0 8px 32px rgba(73,75,214,0.35)' }}>
-              {loading
-                ? <><div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white spin-ring" />Signing in…</>
-                : <><span className="material-symbols-outlined text-base" style={{ fontVariationSettings: "'FILL' 1" }}>login</span>Sign In</>}
+              style={{ background: 'linear-gradient(135deg, #8083ff 0%, #494bd6 100%)', color: '#fff', boxShadow: '0 8px 32px rgba(73,75,214,0.35)' }}
+            >
+              {loading ? (
+                <>
+                  <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white spin-ring" />
+                  Signing in…
+                </>
+              ) : (
+                <>
+                  <span className="material-symbols-outlined text-base" style={{ fontVariationSettings: "'FILL' 1" }}>login</span>
+                  Sign In
+                </>
+              )}
             </button>
           </form>
 
           <div className="text-center text-sm" style={{ color: '#908fa0' }}>
             Don't have an account?{' '}
-            <Link to="/register" className="font-semibold transition-colors" style={{ color: '#c0c1ff' }}
+            <Link
+              to="/register"
+              className="font-semibold transition-colors"
+              style={{ color: '#c0c1ff' }}
               onMouseEnter={(e) => e.target.style.color = '#8083ff'}
-              onMouseLeave={(e) => e.target.style.color = '#c0c1ff'}>
+              onMouseLeave={(e) => e.target.style.color = '#c0c1ff'}
+            >
               Create account
             </Link>
-          </div>
-
-          {/* Demo credentials hint */}
-          <div className="rounded-xl p-3 text-center" style={{ background: 'rgba(128,131,255,0.06)', border: '1px solid rgba(128,131,255,0.12)' }}>
-            <p className="text-xs" style={{ color: '#464554' }}>
-              <span className="font-semibold" style={{ color: '#8083ff' }}>Demo Admin:</span> admin@mcae.io / Admin@1234
-            </p>
           </div>
         </div>
       </div>

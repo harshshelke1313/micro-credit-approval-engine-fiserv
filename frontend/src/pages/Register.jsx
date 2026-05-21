@@ -50,16 +50,28 @@ export default function Register() {
     setErrors(errs);
     setServerError('');
     if (Object.keys(errs).length > 0) return;
+
     setLoading(true);
     try {
-      await register({ full_name: form.full_name, email: form.email, password: form.password, phone_number: form.phone_number });
+      await register({
+        full_name: form.full_name.trim(),
+        email: form.email.trim(),
+        password: form.password,
+        phone_number: form.phone_number.trim() || undefined,
+      });
       navigate('/dashboard', { replace: true });
     } catch (err) {
-      setServerError(err.response?.data?.message || 'Registration failed. Please try again.');
+      const msg = err.response?.data?.message;
+      setServerError(
+        msg || (err.code === 'ERR_NETWORK'
+          ? 'Cannot connect to server. Please try again later.'
+          : 'Registration failed. Please try again.')
+      );
     } finally {
       setLoading(false);
     }
   }, [form, register, navigate]);
+
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-10 relative overflow-hidden auth-bg">
