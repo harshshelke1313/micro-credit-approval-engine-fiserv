@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { evaluateLoan, getPDFReportUrl } from '../api/loanApi';
+import { evaluateLoan, downloadLoanReport } from '../api/loanApi';
 import LoanForm from '../components/LoanForm';
 import ScoreGauge from '../components/ScoreGauge';
 import DecisionBadge from '../components/DecisionBadge';
@@ -139,8 +139,24 @@ export default function LoanEvaluator() {
   const [isLoading, setIsLoading] = useState(false);
   const [toast, setToast] = useState(null);
   const [applicantId, setApplicantId] = useState('');
+  const [pdfDownloading, setPdfDownloading] = useState(false);
 
   const dismissToast = useCallback(() => setToast(null), []);
+
+  const handlePDFDownload = useCallback(async () => {
+    if (!applicantId) return;
+    setPdfDownloading(true);
+    try {
+      const name = result?.customer_name || 'loan';
+      const safeName = name.replace(/[^a-z0-9]/gi, '-').toLowerCase();
+      await downloadLoanReport(applicantId, `${safeName}-report.pdf`);
+    } catch (err) {
+      console.error('[PDF Download]', err);
+      setToast({ message: 'Failed to download PDF report. Please try again.', type: 'error' });
+    } finally {
+      setPdfDownloading(false);
+    }
+  }, [applicantId, result]);
 
   const handleSubmit = useCallback(async (payload) => {
     setIsLoading(true);
@@ -328,18 +344,18 @@ export default function LoanEvaluator() {
             {/* ── Action Buttons ──────────────────────────────────── */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
               {/* PDF Download */}
-              <a
-                href={getPDFReportUrl(applicantId)}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2 px-8 py-3.5 rounded-xl text-sm font-semibold tracking-wide transition-all duration-200"
+              <button
+                onClick={handlePDFDownload}
+                disabled={pdfDownloading}
+                className="flex items-center gap-2 px-8 py-3.5 rounded-xl text-sm font-semibold tracking-wide transition-all duration-200 disabled:opacity-60 disabled:cursor-wait"
                 style={{ background: 'rgba(52,211,153,0.12)', border: '1px solid rgba(52,211,153,0.25)', color: '#34d399' }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(52,211,153,0.22)'; }}
+                onMouseEnter={(e) => { if (!pdfDownloading) e.currentTarget.style.background = 'rgba(52,211,153,0.22)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(52,211,153,0.12)'; }}
               >
-                <span className="material-symbols-outlined text-base">download</span>
-                Download PDF Report
-              </a>
+                {pdfDownloading
+                  ? <><div className="w-4 h-4 rounded-full border-2 border-emerald-400/30 border-t-emerald-400 spin-ring" />Generating…</>
+                  : <><span className="material-symbols-outlined text-base">download</span>Download PDF Report</>}
+              </button>
 
               {/* Evaluate Another */}
               <button

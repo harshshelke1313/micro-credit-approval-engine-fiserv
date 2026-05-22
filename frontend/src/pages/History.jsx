@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { getLoanHistory, getPDFReportUrl } from '../api/loanApi';
+import { getLoanHistory, downloadLoanReport } from '../api/loanApi';
 import { useAuth } from '../context/AuthContext';
 
 export default function History() {
@@ -10,6 +10,21 @@ export default function History() {
   const [search, setSearch] = useState('');
   const [filterDecision, setFilterDecision] = useState('');
   const [filterRisk, setFilterRisk] = useState('');
+  // Track which applicant_id is currently downloading
+  const [downloading, setDownloading] = useState(null);
+
+  const handleDownload = useCallback(async (applicantId, customerName) => {
+    setDownloading(applicantId);
+    try {
+      const safeName = (customerName || 'loan').replace(/[^a-z0-9]/gi, '-').toLowerCase();
+      await downloadLoanReport(applicantId, `${safeName}-report.pdf`);
+    } catch (err) {
+      console.error('[PDF Download]', err);
+      alert('Failed to download report. Please try again.');
+    } finally {
+      setDownloading(null);
+    }
+  }, []);
 
   useEffect(() => {
     getLoanHistory()
@@ -161,14 +176,19 @@ export default function History() {
                 </span>
                 <span className="text-center text-xs font-mono" style={{ color: '#908fa0' }}>{r.created_at ?? '—'}</span>
                 <div className="text-center">
-                  <a href={getPDFReportUrl(r.applicant_id)} target="_blank" rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all"
+                  <button
+                    onClick={() => handleDownload(r.applicant_id, r.customer_name)}
+                    disabled={downloading === r.applicant_id}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all disabled:opacity-60 disabled:cursor-wait"
                     style={{ background: 'rgba(128,131,255,0.12)', color: '#c0c1ff', border: '1px solid rgba(128,131,255,0.2)' }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(128,131,255,0.25)'}
-                    onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(128,131,255,0.12)'}>
-                    <span className="material-symbols-outlined text-sm">download</span>
-                    PDF
-                  </a>
+                    onMouseEnter={(e) => { if (downloading !== r.applicant_id) e.currentTarget.style.background = 'rgba(128,131,255,0.25)'; }}
+                    onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(128,131,255,0.12)'}
+                    title="Download PDF report"
+                  >
+                    {downloading === r.applicant_id
+                      ? <><div className="w-3 h-3 rounded-full border border-white/30 border-t-white spin-ring" />…</>
+                      : <><span className="material-symbols-outlined text-sm">download</span>PDF</>}
+                  </button>
                 </div>
               </div>
             );

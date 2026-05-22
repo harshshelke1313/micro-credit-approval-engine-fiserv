@@ -81,8 +81,39 @@ export const getPortfolioStats = async () => {
   return data;
 };
 
-export const getPDFReportUrl = (applicantId) =>
-  `${API_BASE_URL}/api/loan/report/${applicantId}`;
+/**
+ * downloadLoanReport — fetches the PDF with the auth Bearer token attached,
+ * then triggers a browser "Save As" download. This is required because plain
+ * <a href> links cannot send Authorization headers.
+ *
+ * @param {string} applicantId  - UUID of the loan application
+ * @param {string} [filename]   - optional file name override
+ * @returns {Promise<void>}
+ */
+export const downloadLoanReport = async (applicantId, filename) => {
+  const response = await apiClient.get(`/api/loan/report/${applicantId}`, {
+    responseType: 'blob',            // tell axios to return raw binary
+    timeout: 30000,
+  });
+
+  // Build a temporary object URL from the binary blob
+  const blob = new Blob([response.data], { type: 'application/pdf' });
+  const url  = URL.createObjectURL(blob);
+
+  // Create a hidden <a> and click it to trigger the browser's Save dialog
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename || `loan-report-${applicantId.slice(0, 8)}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+
+  // Clean up — revoke the object URL after a short delay
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    document.body.removeChild(link);
+  }, 200);
+};
+
 
 // ── Admin API ─────────────────────────────────────────────────────────────────
 

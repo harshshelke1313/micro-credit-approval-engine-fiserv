@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getPortfolioStats, getLoanHistory, getPDFReportUrl } from '../api/loanApi';
+import { getPortfolioStats, getLoanHistory, downloadLoanReport } from '../api/loanApi';
 
 function StatCard({ icon, label, value, color, sub }) {
   return (
@@ -25,6 +25,20 @@ export default function Dashboard() {
   const [stats, setStats] = useState(null);
   const [recent, setRecent] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(null);
+
+  const handleDownload = useCallback(async (applicantId, customerName) => {
+    setDownloading(applicantId);
+    try {
+      const safeName = (customerName || 'loan').replace(/[^a-z0-9]/gi, '-').toLowerCase();
+      await downloadLoanReport(applicantId, `${safeName}-report.pdf`);
+    } catch (err) {
+      console.error('[PDF Download]', err);
+      alert('Failed to download report. Please try again.');
+    } finally {
+      setDownloading(null);
+    }
+  }, []);
 
   useEffect(() => {
     Promise.all([getPortfolioStats(), getLoanHistory()])
@@ -109,11 +123,17 @@ export default function Dashboard() {
                     <p className="text-sm font-bold tabular-nums" style={{ color: '#c0c1ff' }}>{r.score}</p>
                     <p className="text-xs" style={{ color: '#908fa0' }}>{r.created_at}</p>
                   </div>
-                  <a href={getPDFReportUrl(r.applicant_id)} target="_blank" rel="noreferrer"
-                    className="p-2 rounded-lg transition-all"
-                    style={{ color: '#908fa0', background: 'rgba(255,255,255,0.04)' }}>
-                    <span className="material-symbols-outlined text-base">download</span>
-                  </a>
+                  <button
+                    onClick={() => handleDownload(r.applicant_id, r.customer_name)}
+                    disabled={downloading === r.applicant_id}
+                    className="p-2 rounded-lg transition-all disabled:opacity-60 disabled:cursor-wait"
+                    style={{ color: '#908fa0', background: 'rgba(255,255,255,0.04)' }}
+                    title="Download PDF report"
+                  >
+                    {downloading === r.applicant_id
+                      ? <div className="w-4 h-4 rounded-full border border-white/30 border-t-white spin-ring" />
+                      : <span className="material-symbols-outlined text-base">download</span>}
+                  </button>
                 </div>
               );
             })}
